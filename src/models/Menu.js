@@ -1,47 +1,70 @@
 import mongoose from "mongoose";
 
+export const ETIQUETAS_MENU = [
+    "Vegetariano",
+    "Vegano",
+    "Sin TACC",
+    "Picante",
+    "Recomendado del Chef",
+];
+
+const URL_IMAGEN_REGEX =
+    /^https?:\/\/.+\.(jpg|jpeg|png|webp|avif|svg)(\?.*)?$/i;
+
 const menuSchema = new mongoose.Schema({
     nombre: {
         type: String,
-        required: [true, "El nombre del menú o plato es obligatorio"],
+        required: true,
+        unique: true,
         trim: true,
-        minlength: [2, "El nombre debe tener al menos 2 caracteres"],
-        maxlength: [100, "El nombre no puede superar los 100 caracteres"],
+        minLength: 3,
+        maxLength: 100,
     },
-    descripcion: {
+    estado: {
         type: String,
-        required: [true, "La descripción es obligatoria"],
-        trim: true,
-        maxlength: [500, "La descripción no puede superar los 500 caracteres"],
+        enum: ["disponible", "no_disponible"],
+        default: "disponible",
     },
     precio: {
         type: Number,
-        required: [true, "El precio es obligatorio"],
-        min: [0, "El precio no puede ser negativo"],
+        required: true,
+        min: 50,
+        max: 1000000,
+    },
+    detalle: {
+        type: String,
+        required: true,
+        trim: true,
+        minLength: 10,
+        maxLength: 500,
     },
     categoria: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Categoria",
-        required: [true, "La categoría es obligatoria"],
-    },
-    imagenUrl: {
         type: String,
+        required: true,
         trim: true,
-        default: "",
+        minLength: 2,
+        maxLength: 60,
     },
-    imagenPublicId: {
+    imagen: {
         type: String,
+        required: true,
         trim: true,
-        default: "",
+        match: URL_IMAGEN_REGEX,
     },
-    disponible: {
-        type: Boolean,
-        default: true,
+    ingredientes: {
+        type: [String],
+        default: [],
     },
-}, {
-    timestamps: true,
-});
+    etiquetas: {
+        type: [String],
+        enum: ETIQUETAS_MENU,
+        default: [],
+    },
+    vecesPedido: {
+        type: Number,
+        default: 0,
+        min: 0,
+    },
+}, { timestamps: true });
 
-const Menu = mongoose.model("Menu", menuSchema);
-
-export default Menu;
+export default mongoose.model("Menu", menuSchema);
