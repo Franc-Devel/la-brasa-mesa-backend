@@ -1,5 +1,7 @@
+import bcrypt from "bcryptjs";
 import Usuario from "../models/usuario.js";
 import { enviarCorreo } from "../utils/mailer.js";
+import { cookieOptions, firmarToken } from "../utils/authCookies.js";
 import { templateVerificacion } from "../utils/htmlTemplates.js";
 
 const generarCodigo = () => ({
@@ -73,4 +75,34 @@ export const solicitarNuevoCodigo = async (req, res) => {
     console.error("Error al reenviar código:", error);
     res.status(500).json({ mensaje: "Error al reenviar código" });
   }
+};
+
+export const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const u = await Usuario.findOne({ email });
+    if (!u || !(await bcrypt.compare(password, u.password))) {
+      return res.status(401).json({ mensaje: "Credenciales inválidas" });
+    }
+    if (u.estado !== "activo") {
+      return res.status(403).json({ mensaje: "Tu cuenta se encuentra inactiva. Contacta al administrador" });
+    }
+    if (!u.isVerified) {
+      return res.status(403).json({ mensaje: "La cuenta aún no fue verificada" });
+    }
+    res.cookie("token", firmarToken(u), cookieOptions());
+    res.status(200).json({
+      mensaje: "Login exitoso",
+      usuario: { _id: u._id, nombre: u.nombre, email: u.email, rol: u.rol, estado: u.estado, cantidadPedidos: u.cantidadPedidos },
+    });
+  } catch (error) {
+    console.error("Error al iniciar sesión:", error);
+    res.status(500).json({ mensaje: "Error al iniciar sesión" });
+  }
+};
+
+export const logout = (_req, res) => {
+  const { maxAge: _maxAge, ...clearOpts } = cookieOptions();
+  res.clearCookie("token", clearOpts);
+  res.status(200).json({ mensaje: "Sesión cerrada con éxito" });
 };
