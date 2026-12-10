@@ -6,7 +6,11 @@ import {
   obtenerMisPedidos,
   obtenerPedidoPorId,
 } from "../controllers/pedidos.controllers.js";
-import { confirmarPagoSalon, iniciarPagoPedido } from "../controllers/pagos.controllers.js";
+import {
+  confirmarPagoSalon,
+  iniciarPagoPedido,
+  recibirWebhookMP,
+} from "../controllers/pagos.controllers.js";
 import { autenticador, esAdmin, soloCliente } from "../middleware/autenticador.js";
 import {
   reglasCrearPedido,
@@ -22,6 +26,7 @@ router
   .post([autenticador, soloCliente, reglasCrearPedido], crearPedido);
 
 router.get("/mis-pedidos", autenticador, obtenerMisPedidos);
+router.post("/webhook", recibirWebhookMP);
 router.get("/:id", [autenticador, validarPedidoID], obtenerPedidoPorId);
 router.patch(
   "/:id/estado",

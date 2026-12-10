@@ -2,7 +2,11 @@ import { randomUUID } from "crypto";
 import { Order } from "mercadopago";
 import Pedido from "../models/pedido.js";
 import Usuario from "../models/usuario.js";
-import { obtenerClienteMP } from "../utils/mercadopago.js";
+import {
+  mapearEstadoPagoMP,
+  obtenerClienteMP,
+  validarFirmaWebhook,
+} from "../utils/mercadopago.js";
 
 export const iniciarPagoPedido = async (req, res) => {
   try {
@@ -91,5 +95,39 @@ export const confirmarPagoSalon = async (req, res) => {
   } catch (error) {
     console.error("Error al confirmar pago en salón:", error);
     res.status(500).json({ mensaje: "Error al registrar modalidad de pago" });
+  }
+};
+
+export const recibirWebhookMP = async (req, res) => {
+  try {
+    const webhookSecret = process.env.MP_WEBHOOK_SECRET;
+    if (!webhookSecret) {
+      return res.status(500).json({ mensaje: "Webhook no configurado en el servidor" });
+    }
+    if (!validarFirmaWebhook(req, webhookSecret)) {
+      return res.status(401).json({ mensaje: "Firma de webhook inválida" });
+    }
+
+    const dataId = req.body?.data?.id || req.query?.["data.id"];
+    if (!dataId) return res.status(200).json({ recibido: true });
+
+    const orderClient = new Order(obtenerClienteMP());
+    const mpOrder = await orderClient.get({ id: dataId });
+    const externalRef = mpOrder?.external_reference;
+    if (!externalRef) return res.status(200).json({ recibido: true });
+
+    const pedido = await Pedido.findById(externalRef);
+    if (!pedido) return res.status(404).json({ mensaje: "Pedido no encontrado" });
+    if (pedido.orderIdMP !== String(mpOrder.id)) {
+      return res.status(400).json({ mensaje: "La orden de pago no coincide con el pedido" });
+    }
+
+    pedido.estadoPago = mapearEstadoPagoMP(mpOrder?.status);
+    await pedido.save();
+
+    res.status(200).json({ recibido: true, estadoPago: pedido.estadoPago });
+  } catch (error) {
+    console.error("Error en webhook MP:", error);
+    res.status(500).json({ mensaje: "Error al procesar webhook" });
   }
 };
