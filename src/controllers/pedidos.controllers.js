@@ -23,3 +23,13 @@ export const crearPedido = async (req, res) => {
     res.status(500).json({ mensaje: "Error al registrar el pedido" });
   }
 };
+
+export const obtenerMisPedidos = async (req, res) => {
+  try {
+    const pedidos = await Pedido.find({ usuario: req.user.id }).sort({ fecha: -1 });
+    res.status(200).json(pedidos);
+  } catch (error) {
+    console.error("Error al listar mis pedidos:", error);
+    res.status(500).json({ mensaje: "Error al obtener tus pedidos" });
+  }
+};
