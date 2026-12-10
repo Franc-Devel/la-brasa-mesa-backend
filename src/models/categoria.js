@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 const categoriaSchema = new mongoose.Schema({
     nombre: {
         type: String,
