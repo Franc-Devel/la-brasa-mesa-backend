@@ -6,6 +6,7 @@ import {
   obtenerMisPedidos,
   obtenerPedidoPorId,
 } from "../controllers/pedidos.controllers.js";
+import { confirmarPagoSalon, iniciarPagoPedido } from "../controllers/pagos.controllers.js";
 import { autenticador, esAdmin, soloCliente } from "../middleware/autenticador.js";
 import {
   reglasCrearPedido,
@@ -27,5 +28,7 @@ router.patch(
   [autenticador, esAdmin, validarPedidoID, reglasEstadoPedido],
   cambiarEstadoPedido
 );
+router.post("/:id/pagar", [autenticador, soloCliente, validarPedidoID], iniciarPagoPedido);
+router.patch("/:id/pago-salon", [autenticador, validarPedidoID], confirmarPagoSalon);
 
 export default router;
