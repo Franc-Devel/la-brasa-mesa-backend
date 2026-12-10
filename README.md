@@ -24,7 +24,7 @@ pnpm run dev
 
 ### Variables de entorno principales (ver `.env.example`)
 - **Base y seguridad:** `PORT`, `NODE_ENV`, `MONGO_URI`, `JWT_SECRET`, `CORS_ORIGINS`, `CLIENT_URL`
-- **SMTP (Mailtrap / correo):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `RESTAURANT_CONTACT_EMAIL`
+- **SMTP (Mailtrap / correo):** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `RESTAURANT_EMAIL`
 - **Cloudinary:** `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 - **Mercado Pago SDK v3:** `MP_ACCESS_TOKEN`, `MP_WEBHOOK_SECRET`
 - **Seed inicial (opcional):** `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `SEED_CLIENT_EMAIL`, `SEED_CLIENT_PASSWORD`
@@ -59,7 +59,7 @@ Importá la colección [`docs/La-Brasa-y-Mesa.postman_collection.json`](./docs/L
    - En **Network Access**, habilitar `0.0.0.0/0` para permitir conexiones desde Render.
    - Copiar la URI de conexión en `MONGO_URI`.
 2. **Render (Web Service independiente del frontend):**
-   - Conectar este repositorio (`branch: main`), Build Command: `pnpm install`, Start Command: `pnpm start`.
+   - Conectar este repositorio (`branch: main` una vez verificado el sistema completo en `dev`), Build Command: `pnpm install`, Start Command: `pnpm start`.
    - Configurar todas las variables de `.env.example` en **Environment**:
      - `NODE_ENV=produccion` *(activa cookies `secure: true` y `sameSite: "none"`)*
      - `CORS_ORIGINS=https://<tu-frontend>` *(dominio exacto sin `/` al final)*
