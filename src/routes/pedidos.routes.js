@@ -1,10 +1,31 @@
 import { Router } from "express";
-import { crearPedido, obtenerMisPedidos } from "../controllers/pedidos.controllers.js";
-import { autenticador, soloCliente } from "../middleware/autenticador.js";
+import {
+  cambiarEstadoPedido,
+  crearPedido,
+  listarPedidosAdmin,
+  obtenerMisPedidos,
+  obtenerPedidoPorId,
+} from "../controllers/pedidos.controllers.js";
+import { autenticador, esAdmin, soloCliente } from "../middleware/autenticador.js";
+import {
+  reglasCrearPedido,
+  reglasEstadoPedido,
+  validarPedidoID,
+} from "../middleware/validarPedido.js";
 
 const router = Router();
 
-router.post("/", autenticador, soloCliente, crearPedido);
+router
+  .route("/")
+  .get([autenticador, esAdmin], listarPedidosAdmin)
+  .post([autenticador, soloCliente, reglasCrearPedido], crearPedido);
+
 router.get("/mis-pedidos", autenticador, obtenerMisPedidos);
+router.get("/:id", [autenticador, validarPedidoID], obtenerPedidoPorId);
+router.patch(
+  "/:id/estado",
+  [autenticador, esAdmin, validarPedidoID, reglasEstadoPedido],
+  cambiarEstadoPedido
+);
 
 export default router;
