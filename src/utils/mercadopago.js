@@ -8,28 +8,43 @@ export const obtenerClienteMP = () => {
   return new MercadoPagoConfig({ accessToken: process.env.MP_ACCESS_TOKEN });
 };
 
-export const validarFirmaWebhook = (req, secret) => {
-  const xSignature = req.headers["x-signature"];
-  const xRequestId = req.headers["x-request-id"];
-  const dataId = req.query?.["data.id"] || req.body?.data?.id;
+export const obtenerIdWebhook = (req) => {
+  const queryId = req.query?.["data.id"];
+  const bodyId = req.body?.data?.id;
+  const dataId = queryId ?? bodyId;
 
-  if (!xSignature || !xRequestId || !dataId) return false;
+  if (typeof dataId !== "string" || !/^[A-Za-z0-9]+$/.test(dataId)) return null;
+  if (bodyId != null && (typeof bodyId !== "string" || bodyId.toLowerCase() !== dataId.toLowerCase())) {
+    return null;
+  }
+
+  return dataId;
+};
+
+export const validarFirmaWebhook = (req, secret) => {
+  const signature = req.headers["x-signature"];
+  const requestId = req.headers["x-request-id"];
+  const dataId = obtenerIdWebhook(req);
+
+  if (typeof signature !== "string" || typeof requestId !== "string" || !requestId || !dataId || !secret) {
+    return false;
+  }
 
   const partes = Object.fromEntries(
-    xSignature.split(",").map((p) => {
-      const [k, v] = p.split("=");
-      return [k?.trim(), v?.trim()];
-    })
+    signature.split(",").map((parte) => parte.trim().split("=").map((valor) => valor.trim()))
   );
-  if (!partes.ts || !partes.v1) return false;
+  if (!/^\d+$/.test(partes.ts ?? "") || !/^[a-f0-9]{64}$/i.test(partes.v1 ?? "")) return false;
 
-  const manifest = `id:${dataId};request-id:${xRequestId};ts:${partes.ts};`;
-  const hmac = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
+  const recibida = Buffer.from(partes.v1, "hex");
+  const coincide = (id) => {
+    const manifest = `id:${id};request-id:${requestId};ts:${partes.ts};`;
+    const esperada = crypto.createHmac("sha256", secret).update(manifest).digest();
+    return crypto.timingSafeEqual(esperada, recibida);
+  };
 
-  const hmacBuf = Buffer.from(hmac);
-  const v1Buf = Buffer.from(partes.v1);
-  if (hmacBuf.length !== v1Buf.length) return false;
-  return crypto.timingSafeEqual(hmacBuf, v1Buf);
+  // El simulador puede firmar el ID original. Otras notificaciones usan el ID normalizado.
+  const normalizado = dataId.toLowerCase();
+  return coincide(dataId) || (normalizado !== dataId && coincide(normalizado));
 };
 
 export const mapearEstadoPagoMP = (status) => {
