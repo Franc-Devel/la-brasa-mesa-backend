@@ -5,6 +5,7 @@ import Usuario from "../models/usuario.js";
 import {
   mapearEstadoPagoMP,
   obtenerClienteMP,
+  obtenerIdWebhook,
   validarFirmaWebhook,
 } from "../utils/mercadopago.js";
 
@@ -27,11 +28,16 @@ export const iniciarPagoPedido = async (req, res) => {
 
     const orderClient = new Order(obtenerClienteMP());
     const clientUrl = process.env.CLIENT_URL || "http://localhost:5173";
+    const urlResultado = (estado) => {
+      const url = new URL(`/pago/resultado/${estado}`, clientUrl);
+      url.searchParams.set("pedido", pedido.id);
+      return url.toString();
+    };
 
     const mpResponse = await orderClient.create({
       body: {
         type: "online",
-        processing_mode: "automatic",
+        processing_mode: "manual",
         total_amount: pedido.costoTotal.toFixed(2),
         external_reference: pedido._id.toString(),
         payer: { email: usuario.email },
@@ -42,7 +48,10 @@ export const iniciarPagoPedido = async (req, res) => {
         })),
         config: {
           online: {
-            callback_url: `${clientUrl}/pago/resultado/exito?pedido=${pedido._id}`,
+            success_url: urlResultado("exito"),
+            failure_url: urlResultado("error"),
+            pending_url: urlResultado("pendiente"),
+            auto_return: "all",
           },
         },
       },
@@ -108,8 +117,7 @@ export const recibirWebhookMP = async (req, res) => {
       return res.status(401).json({ mensaje: "Firma de webhook inválida" });
     }
 
-    const dataId = req.body?.data?.id || req.query?.["data.id"];
-    if (!dataId) return res.status(200).json({ recibido: true });
+    const dataId = obtenerIdWebhook(req);
 
     const orderClient = new Order(obtenerClienteMP());
     const mpOrder = await orderClient.get({ id: dataId });
