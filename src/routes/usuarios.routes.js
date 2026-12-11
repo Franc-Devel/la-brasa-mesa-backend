@@ -8,6 +8,7 @@ import {
   enviarContacto,
   listarUsuarios,
   obtenerPerfil,
+  obtenerSesion,
 } from "../controllers/usuarios.controllers.js";
 import { autenticador, esAdmin } from "../middleware/autenticador.js";
 import { reglasLogin, reglasReenviar, reglasRegistro, reglasVerificar } from "../middleware/validarAuth.js";
@@ -27,6 +28,7 @@ router.post("/nuevo-codigo", reglasReenviar, solicitarNuevoCodigo);
 router.post("/login", reglasLogin, login);
 router.post("/logout", logout);
 router.post("/contacto", reglasContacto, enviarContacto);
+router.get("/sesion", obtenerSesion);
 
 router
   .route("/perfil")
