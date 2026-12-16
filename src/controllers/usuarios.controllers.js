@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import Usuario from "../models/usuario.js";
 import { enviarCorreo } from "../utils/mailer.js";
 import { templateContactoCliente, templateContactoRestaurante } from "../utils/htmlTemplates.js";
@@ -29,6 +30,30 @@ const resolverObjetivo = async (req, res, accion) => {
     return null;
   }
   return objetivo;
+};
+
+export const obtenerSesion = async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const token = req.cookies.token;
+  if (!token) return res.json({ usuario: null });
+
+  let id;
+  try {
+    ({ id } = jwt.verify(token, process.env.JWT_SECRET));
+  } catch {
+    return res.json({ usuario: null });
+  }
+  if (typeof id !== "string" || !/^[a-f0-9]{24}$/i.test(id)) {
+    return res.json({ usuario: null });
+  }
+
+  try {
+    const usuario = await Usuario.findOne({ _id: id, estado: "activo", isVerified: true }).select(CAMPOS_OCULTOS);
+    return res.json({ usuario: usuario ? resumirUsuario(usuario) : null });
+  } catch (error) {
+    console.error("Error al consultar sesión:", error);
+    return res.status(500).json({ mensaje: "Error al consultar la sesión" });
+  }
 };
 
 export const obtenerPerfil = async (req, res) => {
