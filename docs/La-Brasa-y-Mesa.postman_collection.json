@@ -60,6 +60,10 @@
           }
         },
         {
+          "name": "Consultar sesión actual sin 401 (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/sesion" }
+        },
+        {
           "name": "Obtener perfil (200 / 401)",
           "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/perfil" }
         },
@@ -118,6 +122,10 @@
         {
           "name": "Listar menús paginados (200)",
           "request": { "method": "GET", "url": "{{baseUrl}}/menus?pagina=1&limite=9" }
+        },
+        {
+          "name": "Filtrar menús Sin TACC (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/menus?pagina=1&limite=20&etiqueta=Sin%20TACC" }
         },
         {
           "name": "Obtener menú por ID (200 / 400 / 404)",
