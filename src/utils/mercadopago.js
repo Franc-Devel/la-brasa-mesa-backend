@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { MercadoPagoConfig } from "mercadopago";
+import { MercadoPagoConfig, Payment } from "mercadopago";
 
 export const obtenerClienteMP = () => {
   if (!process.env.MP_ACCESS_TOKEN) {
@@ -52,4 +52,37 @@ export const mapearEstadoPagoMP = (status) => {
   if (["processed", "paid", "approved"].includes(estado)) return "aprobado";
   if (["failed", "rejected"].includes(estado)) return "rechazado";
   return "pendiente";
+};
+
+export const sincronizarEstadoPagoMP = async (pedido) => {
+  if (!process.env.MP_ACCESS_TOKEN || !pedido?.orderIdMP || pedido.estadoPago !== "pendiente") {
+    return pedido;
+  }
+  try {
+    const extRef = pedido._id.toString();
+    const { results = [] } = await new Payment(obtenerClienteMP()).search({
+      options: { external_reference: extRef },
+    });
+    const pagos = results.filter((p) => String(p?.external_reference) === extRef);
+    if (!pagos.length) return pedido;
+
+    const aprobado = pagos.find(
+      (p) =>
+        mapearEstadoPagoMP(p?.status) === "aprobado" &&
+        Number(p?.transaction_amount ?? 0) >= Number(pedido.costoTotal)
+    );
+    const nuevoEstado = aprobado
+      ? "aprobado"
+      : pagos.every((p) => mapearEstadoPagoMP(p?.status) === "rechazado")
+        ? "rechazado"
+        : "pendiente";
+
+    if (nuevoEstado !== pedido.estadoPago) {
+      pedido.estadoPago = nuevoEstado;
+      await pedido.save();
+    }
+  } catch (error) {
+    console.error("Error al sincronizar pago con Mercado Pago:", error.message);
+  }
+  return pedido;
 };

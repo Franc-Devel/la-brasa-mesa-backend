@@ -1,6 +1,7 @@
 import Menu from "../models/menu.js";
 import Pedido from "../models/pedido.js";
 import Usuario from "../models/usuario.js";
+import { sincronizarEstadoPagoMP } from "../utils/mercadopago.js";
 
 export const crearPedido = async (req, res) => {
   try {
@@ -66,6 +67,9 @@ export const crearPedido = async (req, res) => {
 export const obtenerMisPedidos = async (req, res) => {
   try {
     const pedidos = await Pedido.find({ usuario: req.user.id }).sort({ fecha: -1 });
+    await Promise.all(
+      pedidos.filter((p) => p.estadoPago === "pendiente" && p.orderIdMP).slice(0, 3).map(sincronizarEstadoPagoMP)
+    );
     res.status(200).json(pedidos);
   } catch (error) {
     console.error("Error al obtener mis pedidos:", error);
@@ -80,6 +84,9 @@ export const obtenerPedidoPorId = async (req, res) => {
     const esPropietario = pedido.usuario?._id?.toString() === req.user.id;
     if (!esPropietario && req.user.rol !== "admin") {
       return res.status(403).json({ mensaje: "No tenés permiso para ver este pedido" });
+    }
+    if (pedido.estadoPago === "pendiente" && pedido.orderIdMP) {
+      await sincronizarEstadoPagoMP(pedido);
     }
     res.status(200).json(pedido);
   } catch (error) {

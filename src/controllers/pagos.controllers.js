@@ -1,11 +1,12 @@
 import { randomUUID } from "crypto";
-import { Order } from "mercadopago";
+import { Order, Payment } from "mercadopago";
 import Pedido from "../models/pedido.js";
 import Usuario from "../models/usuario.js";
 import {
   mapearEstadoPagoMP,
   obtenerClienteMP,
   obtenerIdWebhook,
+  sincronizarEstadoPagoMP,
   validarFirmaWebhook,
 } from "../utils/mercadopago.js";
 
@@ -118,9 +119,26 @@ export const recibirWebhookMP = async (req, res) => {
     }
 
     const dataId = obtenerIdWebhook(req);
+    const esPago = req.body?.type === "payment" || req.query?.topic === "payment" || /^\d+$/.test(dataId);
+    const clienteMP = obtenerClienteMP();
 
-    const orderClient = new Order(obtenerClienteMP());
-    const mpOrder = await orderClient.get({ id: dataId });
+    if (esPago) {
+      const mpPago = await new Payment(clienteMP).get({ id: dataId });
+      const externalRef = mpPago?.external_reference;
+      if (!externalRef) return res.status(200).json({ recibido: true });
+
+      const pedido = await Pedido.findById(externalRef);
+      if (!pedido) return res.status(404).json({ mensaje: "Pedido no encontrado" });
+
+      const estado = mapearEstadoPagoMP(mpPago?.status);
+      if (estado !== "aprobado" || Number(mpPago?.transaction_amount ?? 0) >= Number(pedido.costoTotal)) {
+        pedido.estadoPago = estado;
+        await pedido.save();
+      }
+      return res.status(200).json({ recibido: true, estadoPago: pedido.estadoPago });
+    }
+
+    const mpOrder = await new Order(clienteMP).get({ id: dataId });
     const externalRef = mpOrder?.external_reference;
     if (!externalRef) return res.status(200).json({ recibido: true });
 
@@ -130,8 +148,13 @@ export const recibirWebhookMP = async (req, res) => {
       return res.status(400).json({ mensaje: "La orden de pago no coincide con el pedido" });
     }
 
-    pedido.estadoPago = mapearEstadoPagoMP(mpOrder?.status);
-    await pedido.save();
+    const estadoOrden = mapearEstadoPagoMP(mpOrder?.status);
+    if (estadoOrden !== "pendiente") {
+      pedido.estadoPago = estadoOrden;
+      await pedido.save();
+    } else {
+      await sincronizarEstadoPagoMP(pedido);
+    }
 
     res.status(200).json({ recibido: true, estadoPago: pedido.estadoPago });
   } catch (error) {
