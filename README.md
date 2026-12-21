@@ -18,7 +18,7 @@ API REST Full Stack del proyecto final **Menú Restaurante** (**La Brasa & Mesa*
 pnpm install
 cp .env.example .env
 # Configurar MONGO_URI (Atlas o local) y JWT_SECRET
-pnpm run seed    # Carga 6 categorías, 14 platos y cuentas de prueba opcionales
+pnpm run seed    # Carga 7 categorías, 18 platos (10 MasterChef, 5 clásicos y 11 opciones Sin TACC) y cuentas de prueba opcionales
 pnpm run dev
 ```
 
