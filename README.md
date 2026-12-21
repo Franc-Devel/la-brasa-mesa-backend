@@ -33,7 +33,7 @@ pnpm run dev
 
 ## 📡 Endpoints (`/api`)
 - **Salud:** `GET /api/health`
-- **Usuarios:** `POST /api/usuarios/registro`, `POST /api/usuarios/verificar`, `POST /api/usuarios/nuevo-codigo`, `POST /api/usuarios/login`, `POST /api/usuarios/logout`, `GET/PUT /api/usuarios/perfil`, `POST /api/usuarios/contacto`, `GET/POST /api/usuarios` (`admin`), `PATCH /api/usuarios/:id/estado` (`admin`), `DELETE /api/usuarios/:id` (`admin`).
+- **Usuarios:** `POST /api/usuarios/registro`, `POST /api/usuarios/verificar`, `POST /api/usuarios/nuevo-codigo`, `POST /api/usuarios/login`, `POST /api/usuarios/logout`, `GET /api/usuarios/sesion` (pública, sin `401`), `GET/PUT /api/usuarios/perfil`, `POST /api/usuarios/contacto`, `GET/POST /api/usuarios` (`admin`), `PATCH /api/usuarios/:id/estado` (`admin`), `DELETE /api/usuarios/:id` (`admin`).
 - **Categorías:** `GET /api/categorias` (`?todas=true`), `POST /api/categorias` (`admin`), `PATCH /api/categorias/:id/estado` (`admin`).
 - **Menús:** `GET /api/menus` (`pagina`, `limite`, `termino`, `categoria`, `etiqueta`, `soloDisponibles`, `orden`), `GET /api/menus/:id`, `POST /api/menus` (`admin`, `FormData`), `PUT /api/menus/:id` (`admin`, `FormData`), `PATCH /api/menus/:id/estado` (`admin`), `DELETE /api/menus/:id` (`admin`), `POST /api/menus/restaurar` (`admin`).
 - **Pedidos y Pagos:** `POST /api/pedidos` (`cliente`), `GET /api/pedidos/mis-pedidos`, `GET /api/pedidos/:id`, `GET /api/pedidos` (`admin` + estadísticas), `PATCH /api/pedidos/:id/estado` (`admin`), `POST /api/pedidos/:id/pagar` (`cliente`, Mercado Pago SDK v3), `PATCH /api/pedidos/:id/pago-salon`, `POST /api/pedidos/webhook` (HMAC-SHA256 fail-closed).
@@ -44,7 +44,7 @@ Importá la colección [`docs/La-Brasa-y-Mesa.postman_collection.json`](./docs/L
 
 | Código | Caso de prueba sugerido |
 | :---: | :--- |
-| **`200`** | `GET /health`, `GET /menus`, `GET /categorias`, `POST /usuarios/login`, `GET /usuarios/perfil`, `PATCH /pedidos/:id/estado` |
+| **`200`** | `GET /health`, `GET /usuarios/sesion`, `GET /menus`, `GET /categorias`, `POST /usuarios/login`, `GET /usuarios/perfil`, `PATCH /pedidos/:id/estado` |
 | **`201`** | `POST /usuarios/registro`, `POST /categorias` (`admin`), `POST /menus` (`admin`), `POST /pedidos` (`cliente`) |
 | **`400`** | Validación inválida (`precio` fuera de rango, `ObjectId` mal formado, plato `no_disponible` al crear pedido, duplicado de categoría) |
 | **`401`** | Acceso sin cookie `token` a `/usuarios/perfil` o `/pedidos/mis-pedidos`, credenciales incorrectas en `/usuarios/login` o firma inválida en `/pedidos/webhook` |
@@ -65,4 +65,8 @@ Importá la colección [`docs/La-Brasa-y-Mesa.postman_collection.json`](./docs/L
      - `CORS_ORIGINS=https://<tu-frontend>` *(dominio exacto sin `/` al final)*
      - `CLIENT_URL=https://<tu-frontend>`
      - `MONGO_URI`, `JWT_SECRET`, credenciales SMTP, Cloudinary y `MP_ACCESS_TOKEN` / `MP_WEBHOOK_SECRET`.
-   - Verificar `GET https://<tu-servicio>.onrender.com/api/health` → `200 { "ok": true }`.
+   - Verificar `GET https://la-brasa-mesa-backend.onrender.com/api/health` → `200 { "ok": true }`.
+
+### URLs publicadas
+- **API Backend (Render):** `https://la-brasa-mesa-backend.onrender.com/api`
+- **Frontend (Vercel):** `https://la-brasa-mesa-dev.vercel.app`
