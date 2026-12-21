@@ -1,0 +1,205 @@
+{
+  "info": {
+    "name": "La Brasa & Mesa — API Backend (Grupo 2)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3001/api" },
+    { "key": "menuId", "value": "" },
+    { "key": "categoriaId", "value": "" },
+    { "key": "pedidoId", "value": "" },
+    { "key": "usuarioId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. Salud",
+      "item": [
+        {
+          "name": "Health Check (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/health" }
+        }
+      ]
+    },
+    {
+      "name": "02. Usuarios y Auth",
+      "item": [
+        {
+          "name": "Registrar cliente (201 / 409)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Cliente Prueba\",\n  \"email\": \"cliente.prueba@example.com\",\n  \"password\": \"ClaveSegura1!\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/registro"
+          }
+        },
+        {
+          "name": "Verificar cuenta (200 / 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente.prueba@example.com\",\n  \"codigo\": \"000000\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/verificar"
+          }
+        },
+        {
+          "name": "Login (200 / 401 / 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente.prueba@example.com\",\n  \"password\": \"ClaveSegura1!\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/login"
+          }
+        },
+        {
+          "name": "Consultar sesión actual sin 401 (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/sesion" }
+        },
+        {
+          "name": "Obtener perfil (200 / 401)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/perfil" }
+        },
+        {
+          "name": "Enviar consulta de contacto (200 / 400)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucas Pérez\",\n  \"email\": \"lucas@example.com\",\n  \"mensaje\": \"Consulta de prueba por menú sin TACC para 6 personas.\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/contacto"
+          }
+        },
+        {
+          "name": "Listar usuarios admin (200 / 403)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/usuarios" }
+        },
+        {
+          "name": "Logout (200)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/usuarios/logout" }
+        }
+      ]
+    },
+    {
+      "name": "03. Categorías",
+      "item": [
+        {
+          "name": "Listar categorías activas (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/categorias" }
+        },
+        {
+          "name": "Crear categoría admin (201 / 400 / 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Degustación\"\n}" },
+            "url": "{{baseUrl}}/categorias"
+          }
+        },
+        {
+          "name": "Cambiar estado categoría admin (200 / 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"inactiva\"\n}" },
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}/estado"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Menús",
+      "item": [
+        {
+          "name": "Listar menús paginados (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/menus?pagina=1&limite=9" }
+        },
+        {
+          "name": "Filtrar menús Sin TACC (200)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/menus?pagina=1&limite=20&etiqueta=Sin%20TACC" }
+        },
+        {
+          "name": "Obtener menú por ID (200 / 400 / 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/menus/{{menuId}}" }
+        },
+        {
+          "name": "Cambiar estado menú admin (200 / 403)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"no_disponible\"\n}" },
+            "url": "{{baseUrl}}/menus/{{menuId}}/estado"
+          }
+        },
+        {
+          "name": "Restaurar carta inicial admin (200 / 403)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/menus/restaurar" }
+        }
+      ]
+    },
+    {
+      "name": "05. Pedidos y Pagos",
+      "item": [
+        {
+          "name": "Crear pedido cliente (201 / 400 / 403)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mesa\": 5,\n  \"notas\": \"Sin sal\",\n  \"menus\": [{ \"menuId\": \"{{menuId}}\", \"cantidad\": 2 }]\n}"
+            },
+            "url": "{{baseUrl}}/pedidos"
+          }
+        },
+        {
+          "name": "Mis pedidos (200 / 401)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/pedidos/mis-pedidos" }
+        },
+        {
+          "name": "Detalle pedido por ID (200 / 403 / 404)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/pedidos/{{pedidoId}}" }
+        },
+        {
+          "name": "Listar todos los pedidos + estadísticas admin (200 / 403)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/pedidos" }
+        },
+        {
+          "name": "Cambiar estado pedido admin (200 / 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"realizado\"\n}" },
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+          }
+        },
+        {
+          "name": "Iniciar pago Mercado Pago (200 / 400)",
+          "request": { "method": "POST", "url": "{{baseUrl}}/pedidos/{{pedidoId}}/pagar" }
+        },
+        {
+          "name": "Confirmar pago en salón (200 / 400)",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/pedidos/{{pedidoId}}/pago-salon" }
+        },
+        {
+          "name": "Webhook Mercado Pago sin firma (401 / 500)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": "{{baseUrl}}/pedidos/webhook"
+          }
+        }
+      ]
+    }
+  ]
+}
