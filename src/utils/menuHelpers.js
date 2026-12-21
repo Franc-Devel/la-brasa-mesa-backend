@@ -15,6 +15,8 @@ export const normalizarLista = (valor) => {
   }
 };
 
+const escaparRegex = (txt) => txt.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export const construirFiltroMenus = ({
   termino = "",
   categoria = "",
@@ -22,8 +24,9 @@ export const construirFiltroMenus = ({
   soloDisponibles = "false",
 } = {}) => {
   const query = {};
-  if (termino.trim()) {
-    const regex = { $regex: termino.trim(), $options: "i" };
+  const texto = String(termino).trim();
+  if (texto) {
+    const regex = { $regex: escaparRegex(texto), $options: "i" };
     query.$or = [{ nombre: regex }, { detalle: regex }, { categoria: regex }];
   }
   if (categoria && categoria !== "Todas") query.categoria = categoria;

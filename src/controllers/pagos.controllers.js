@@ -129,6 +129,9 @@ export const recibirWebhookMP = async (req, res) => {
 
       const pedido = await Pedido.findById(externalRef);
       if (!pedido) return res.status(404).json({ mensaje: "Pedido no encontrado" });
+      if (pedido.estadoPago === "aprobado") {
+        return res.status(200).json({ recibido: true, estadoPago: "aprobado" });
+      }
 
       const estado = mapearEstadoPagoMP(mpPago?.status);
       if (estado !== "aprobado" || Number(mpPago?.transaction_amount ?? 0) >= Number(pedido.costoTotal)) {
@@ -146,6 +149,9 @@ export const recibirWebhookMP = async (req, res) => {
     if (!pedido) return res.status(404).json({ mensaje: "Pedido no encontrado" });
     if (pedido.orderIdMP !== String(mpOrder.id)) {
       return res.status(400).json({ mensaje: "La orden de pago no coincide con el pedido" });
+    }
+    if (pedido.estadoPago === "aprobado") {
+      return res.status(200).json({ recibido: true, estadoPago: "aprobado" });
     }
 
     const estadoOrden = mapearEstadoPagoMP(mpOrder?.status);
