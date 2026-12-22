@@ -1,6 +1,7 @@
 import { body } from "express-validator";
 import resultadoValidacion from "./resultadoValidacion.js";
 
+export const REGEX_NOMBRE = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+(?:\s+[A-Za-zÁÉÍÓÚáéíóúÑñÜü]+)*$/;
 export const REGEX_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,18}$/;
 
 const reglaEmail = () =>
@@ -14,7 +15,8 @@ export const reglasBaseRegistro = [
   body("nombre")
     .trim()
     .notEmpty().withMessage("El nombre completo es obligatorio")
-    .isLength({ min: 3, max: 100 }).withMessage("El nombre debe tener entre 3 y 100 caracteres"),
+    .isLength({ min: 3, max: 100 }).withMessage("El nombre debe tener entre 3 y 100 caracteres")
+    .matches(REGEX_NOMBRE).withMessage("El nombre solo puede contener letras y espacios"),
   reglaEmail(),
   body("password")
     .notEmpty().withMessage("La contraseña es obligatoria")
