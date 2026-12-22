@@ -176,7 +176,7 @@ export const menusIniciales = [
   {
     nombre: "Agua mineral sin gas 500 ml",
     precio: 2200,
-    detalle: "Botella de agua mineral natural sin gas de 500 ml, servida bien fría.",
+    detalle: "Botella de agua mineral natural sin gas de 500 ml.",
     categoria: "Bebidas",
     imagen: `${IMG}v1797897788/la-brasa-mesa/carta/agua-mineral-500ml.jpg`,
     ingredientes: ["Agua mineral natural sin gas"],
@@ -185,7 +185,7 @@ export const menusIniciales = [
   {
     nombre: "Coca-Cola 354 ml (Lata)",
     precio: 2800,
-    detalle: "Lata de Coca-Cola clásica de 354 ml servida bien fría con hielo y rodaja de limón.",
+    detalle: "Lata de Coca-Cola clásica de 354 ml con hielo y rodaja de limón.",
     categoria: "Bebidas",
     imagen: `${IMG}v1797897789/la-brasa-mesa/carta/coca-cola-500ml.jpg`,
     ingredientes: ["Coca-Cola 354 ml", "Hielo", "Limón"],
@@ -194,7 +194,7 @@ export const menusIniciales = [
   {
     nombre: "Cerveza artesanal IPA tirada",
     precio: 4800,
-    detalle: "Pinta de cerveza artesanal estilo IPA de amargor equilibrado y notas cítricas, servida bien helada.",
+    detalle: "Pinta de cerveza artesanal estilo IPA de amargor equilibrado y notas cítricas.",
     categoria: "Bebidas",
     imagen: `${IMG}v1797897790/la-brasa-mesa/carta/cerveza-artesanal-ipa.jpg`,
     ingredientes: ["Malta de cebada", "Lúpulo cítrico", "Agua", "Levadura"],
