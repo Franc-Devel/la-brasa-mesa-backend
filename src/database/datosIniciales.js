@@ -183,12 +183,12 @@ export const menusIniciales = [
     etiquetas: ["Vegano", "Sin TACC"],
   },
   {
-    nombre: "Coca-Cola 500 ml",
+    nombre: "Coca-Cola 354 ml (Lata)",
     precio: 2800,
-    detalle: "Botella de Coca-Cola clásica de 500 ml servida bien fría con hielo y rodaja de limón.",
+    detalle: "Lata de Coca-Cola clásica de 354 ml servida bien fría con hielo y rodaja de limón.",
     categoria: "Bebidas",
     imagen: `${IMG}v1797897789/la-brasa-mesa/carta/coca-cola-500ml.jpg`,
-    ingredientes: ["Coca-Cola 500 ml", "Hielo", "Limón"],
+    ingredientes: ["Coca-Cola 354 ml", "Hielo", "Limón"],
     etiquetas: ["Vegano", "Sin TACC"],
   },
   {
