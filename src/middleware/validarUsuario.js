@@ -1,6 +1,6 @@
 import { body, param } from "express-validator";
 import resultadoValidacion from "./resultadoValidacion.js";
-import { REGEX_PASSWORD, reglasBaseRegistro } from "./validarAuth.js";
+import { REGEX_NOMBRE, REGEX_PASSWORD, reglasBaseRegistro } from "./validarAuth.js";
 
 export const reglasAltaUsuarioAdmin = [
   ...reglasBaseRegistro,
@@ -20,7 +20,8 @@ export const reglasActualizarPerfil = [
   body("nombre")
     .trim()
     .notEmpty().withMessage("El nombre es obligatorio")
-    .isLength({ min: 3, max: 100 }).withMessage("El nombre debe tener entre 3 y 100 caracteres"),
+    .isLength({ min: 3, max: 100 }).withMessage("El nombre debe tener entre 3 y 100 caracteres")
+    .matches(REGEX_NOMBRE).withMessage("El nombre solo puede contener letras y espacios"),
   body("password")
     .optional({ values: "falsy" })
     .matches(REGEX_PASSWORD).withMessage("La nueva contraseña debe tener 8-18 caracteres, mayúscula, minúscula, número y símbolo"),
@@ -31,7 +32,8 @@ export const reglasContacto = [
   body("nombre")
     .trim()
     .notEmpty().withMessage("Tu nombre es obligatorio")
-    .isLength({ min: 3, max: 80 }).withMessage("El nombre debe tener entre 3 y 80 caracteres"),
+    .isLength({ min: 3, max: 80 }).withMessage("El nombre debe tener entre 3 y 80 caracteres")
+    .matches(REGEX_NOMBRE).withMessage("El nombre solo puede contener letras y espacios"),
   body("email")
     .trim()
     .notEmpty().withMessage("Tu email es obligatorio")
