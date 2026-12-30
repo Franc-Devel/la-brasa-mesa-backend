@@ -30,7 +30,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Cliente Prueba\",\n  \"email\": \"cliente.prueba@example.com\",\n  \"password\": \"ClaveSegura1!\"\n}"
+              "raw": "{\n  \"nombre\": \"Mario Ernesto\",\n  \"apellido\": \"O'Donnell\",\n  \"email\": \"cliente.prueba@example.com\",\n  \"password\": \"ClaveSegura1!\"\n}"
             },
             "url": "{{baseUrl}}/usuarios/registro"
           }
@@ -68,13 +68,25 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/usuarios/perfil" }
         },
         {
+          "name": "Actualizar perfil (200 / 400)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Mario Ernesto\",\n  \"apellido\": \"O'Donnell\"\n}"
+            },
+            "url": "{{baseUrl}}/usuarios/perfil"
+          }
+        },
+        {
           "name": "Enviar consulta de contacto (200 / 400)",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Lucas Pérez\",\n  \"email\": \"lucas@example.com\",\n  \"mensaje\": \"Consulta de prueba por menú sin TACC para 6 personas.\"\n}"
+              "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"email\": \"lucas@example.com\",\n  \"mensaje\": \"Consulta de prueba por menú sin TACC para 6 personas.\"\n}"
             },
             "url": "{{baseUrl}}/usuarios/contacto"
           }
@@ -82,6 +94,15 @@
         {
           "name": "Listar usuarios admin (200 / 403)",
           "request": { "method": "GET", "url": "{{baseUrl}}/usuarios" }
+        },
+        {
+          "name": "Actualizar estado de usuario admin (200 / 400)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"inactivo\"\n}" },
+            "url": "{{baseUrl}}/usuarios/{{usuarioId}}"
+          }
         },
         {
           "name": "Logout (200)",
@@ -106,12 +127,19 @@
           }
         },
         {
-          "name": "Cambiar estado categoría admin (200 / 400)",
+          "name": "Actualizar nombre o estado de categoría admin (200 / 400)",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
-            "body": { "mode": "raw", "raw": "{\n  \"estado\": \"inactiva\"\n}" },
-            "url": "{{baseUrl}}/categorias/{{categoriaId}}/estado"
+            "body": { "mode": "raw", "raw": "{\n  \"nombre\": \"Degustación del Chef\",\n  \"estado\": \"inactiva\"\n}" },
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}"
+          }
+        },
+        {
+          "name": "Eliminar categoría sin platos asociados admin (200 / 409)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categorias/{{categoriaId}}"
           }
         }
       ]
@@ -132,12 +160,12 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/menus/{{menuId}}" }
         },
         {
-          "name": "Cambiar estado menú admin (200 / 403)",
+          "name": "Actualizar estado menú admin (200 / 403)",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"estado\": \"no_disponible\"\n}" },
-            "url": "{{baseUrl}}/menus/{{menuId}}/estado"
+            "url": "{{baseUrl}}/menus/{{menuId}}"
           }
         },
         {
@@ -174,12 +202,12 @@
           "request": { "method": "GET", "url": "{{baseUrl}}/pedidos" }
         },
         {
-          "name": "Cambiar estado pedido admin (200 / 400)",
+          "name": "Actualizar estado pedido admin (200 / 400)",
           "request": {
             "method": "PATCH",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": { "mode": "raw", "raw": "{\n  \"estado\": \"realizado\"\n}" },
-            "url": "{{baseUrl}}/pedidos/{{pedidoId}}/estado"
+            "url": "{{baseUrl}}/pedidos/{{pedidoId}}"
           }
         },
         {
