@@ -1,13 +1,16 @@
 {
   "name": "la-brasa-restaurante-backend",
-  "version": "1.0.0",
-  "description": "API REST MERN — Proyecto Final Menú Restaurante (La Brasa & Mesa · RollingCode School)",
-  "main": "index.js",
+  "version": "1.1.0",
+  "description": "API REST MERN con TypeScript — Proyecto Final Menú Restaurante (La Brasa & Mesa · RollingCode School)",
+  "main": "dist/index.js",
   "type": "module",
   "scripts": {
-    "start": "node index",
-    "dev": "node --env-file .env --watch index",
-    "seed": "node --env-file .env src/database/seed.js"
+    "build": "tsc",
+    "postinstall": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/index.js",
+    "dev": "tsx watch --env-file .env src/index.ts",
+    "seed": "tsx --env-file .env src/database/seed.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
@@ -16,11 +19,24 @@
     "cors": "^2.8.6",
     "express": "^5.2.1",
     "express-validator": "^7.3.2",
+    "http-status-codes": "^2.3.0",
     "jsonwebtoken": "^9.0.3",
     "mercadopago": "^3.6.2",
     "mongoose": "^9.10.2",
     "morgan": "^1.12.1",
     "multer": "^2.5.0",
     "nodemailer": "^10.2.1"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.6",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/morgan": "^1.9.10",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^26.6.12",
+    "@types/nodemailer": "^8.0.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
   }
 }
