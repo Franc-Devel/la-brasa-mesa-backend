@@ -11,7 +11,10 @@ export const reglaEmail = () =>
     .withMessage("El correo electrónico es obligatorio")
     .isEmail()
     .withMessage("Formato de correo electrónico inválido")
-    .normalizeEmail();
+    .normalizeEmail({
+      gmail_remove_dots: false,
+      gmail_remove_subaddress: false,
+    });
 
 export const reglaNombrePersona = (campo: "nombre" | "apellido", etiqueta: string) =>
   body(campo)
